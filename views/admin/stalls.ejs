@@ -14,7 +14,7 @@
     <div class="card shadow-sm"><div class="card-body">
       <h2 class="h5">Create a stall account</h2>
       <p class="text-muted small">Only admins can do this. Give the login details to the stall owner.</p>
-      <form method="POST" action="/admin/stalls" autocomplete="off">
+      <form method="POST" action="/admin/stalls" autocomplete="off"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <div class="mb-2">
           <label class="form-label" for="name">Stall name</label>
           <input class="form-control" id="name" name="name" maxlength="40" required value="<%= values.name || '' %>">
@@ -58,7 +58,7 @@
                     <summary class="btn btn-sm btn-outline-secondary">Menu CSV</summary>
                     <div class="border rounded p-2 mt-1 bg-body" style="min-width:260px">
                       <a class="btn btn-sm btn-outline-primary mb-2" href="/admin/stalls/<%= s.id %>/menu.csv">Download menu</a>
-                      <form method="POST" action="/admin/stalls/<%= s.id %>/menu-import" enctype="multipart/form-data" class="m-0">
+                      <form method="POST" action="/admin/stalls/<%= s.id %>/menu-import?_csrf=<%= csrfToken %>" enctype="multipart/form-data" class="m-0">
                         <input type="file" name="file" accept=".csv,text/csv" class="form-control form-control-sm mb-1" required>
                         <button class="btn btn-sm btn-primary">Import into this stall</button>
                       </form>
@@ -67,11 +67,11 @@
                   <% if (s.active) { %>
                     <form method="POST" action="/admin/stalls/<%= s.id %>/remove" class="d-inline"
                           data-msg="Remove <%= s.name %>? Its login will be disabled and students will no longer see it."
-                          onsubmit="return confirm(this.dataset.msg);">
+                          onsubmit="return confirm(this.dataset.msg);"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
                       <button class="btn btn-sm btn-outline-danger">Remove</button>
                     </form>
                   <% } else { %>
-                    <form method="POST" action="/admin/stalls/<%= s.id %>/restore" class="d-inline"><button class="btn btn-sm btn-success">Restore</button></form>
+                    <form method="POST" action="/admin/stalls/<%= s.id %>/restore" class="d-inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-success">Restore</button></form>
                   <% } %>
                 </td>
               </tr>
