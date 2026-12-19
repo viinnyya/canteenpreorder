@@ -29,10 +29,10 @@
             <td><%= formatTime(s.created_at) %></td>
             <td class="text-end">
               <% if (status !== 'approved') { %>
-                <form method="POST" action="/admin/students/<%= s.id %>/approve" class="d-inline"><button class="btn btn-sm btn-success">Approve</button></form>
+                <form method="POST" action="/admin/students/<%= s.id %>/approve" class="d-inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-success">Approve</button></form>
               <% } %>
               <% if (status !== 'rejected') { %>
-                <form method="POST" action="/admin/students/<%= s.id %>/reject" class="d-inline"><button class="btn btn-sm btn-outline-danger"><%= status === 'approved' ? 'Block' : 'Reject' %></button></form>
+                <form method="POST" action="/admin/students/<%= s.id %>/reject" class="d-inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-outline-danger"><%= status === 'approved' ? 'Block' : 'Reject' %></button></form>
               <% } %>
             </td>
           </tr>

@@ -2,8 +2,10 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const sessionMiddleware = require('./config/session');
+const csrfProtection = require('./middleware/csrf');
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
 
 app.set('view engine', 'ejs');
@@ -29,8 +31,12 @@ app.use(sessionMiddleware);
 // Make the logged-in user available to every EJS view as `user`.
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
+  res.locals.csrfToken = req.session.csrfToken || '';
   next();
 });
+
+// CSRF check for every POST. Needs the session and the parsed body, so it sits right here.
+app.use(csrfProtection);
 
 app.use(require('./routes'));
 

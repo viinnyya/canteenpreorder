@@ -109,12 +109,13 @@ The database is `db/canteen.db` (created by `npm run db:setup`, not committed). 
 - A stall can only see its own orders and sales. The stall is taken from the logged-in account, never from the URL.
 - CSV exports neutralise cells that start with `=`, `+`, `-` or `@`, so a spreadsheet will not run them as formulas.
 - All user text is escaped when pages are drawn.
+- Every form carries a CSRF token (`middleware/csrf.js`). A POST without the right token is refused with HTTP 403. Upload forms send the token in the form's address (`?_csrf=`) because the file upload is read first. (Fixed DEF-001.)
+- The `X-Powered-By` header is turned off. (Fixed DEF-002.)
 
 ## Known limitations
 
 These are choices for a class project, not oversights. A real deployment would need them fixed.
 
-- No CSRF tokens on forms. The session cookie is `SameSite=Lax`, which blocks most cross-site posts.
 - No limit on login attempts.
 - No email verification. A student is accepted by the `@my.cspc.edu.ph` domain plus manual approval by an admin.
 - No "forgot password" page. A logged-in user can change their password on the Account page, but a forgotten password needs a database fix by someone with access.

@@ -12,7 +12,7 @@
 <% if (items.length === 0) { %>
   <div class="alert alert-info">This stall has no available items right now.</div>
 <% } else { %>
-  <form method="POST" action="/stalls/<%= stall.id %>/order" enctype="multipart/form-data" novalidate>
+  <form method="POST" action="/stalls/<%= stall.id %>/order?_csrf=<%= csrfToken %>" enctype="multipart/form-data" novalidate>
     <div class="card shadow-sm mb-3">
       <div class="card-body">
         <h2 class="h5">1. Choose your items</h2>

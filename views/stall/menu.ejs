@@ -14,7 +14,7 @@
 <div class="card shadow-sm mb-4">
   <div class="card-body">
     <h2 class="h5">Add an item</h2>
-    <form method="POST" action="/stall/menu" class="row g-2 align-items-end" novalidate>
+    <form method="POST" action="/stall/menu" class="row g-2 align-items-end" novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="col-md-4">
         <label for="name" class="form-label">Name</label>
         <input type="text" class="form-control" id="name" name="name" value="<%= values.name || '' %>">
@@ -50,7 +50,7 @@
               <tr>
                 <td>
                   <%# One form per row; its fields and buttons point to it with the form attribute %>
-                  <form id="item-<%= i.id %>" method="POST" action="/stall/menu/<%= i.id %>"></form>
+                  <form id="item-<%= i.id %>" method="POST" action="/stall/menu/<%= i.id %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"></form>
                   <input type="text" class="form-control form-control-sm" name="name" form="item-<%= i.id %>" value="<%= i.name %>">
                 </td>
                 <td><input type="text" inputmode="decimal" class="form-control form-control-sm" name="price" form="item-<%= i.id %>" value="<%= i.price.toFixed(2) %>"></td>
@@ -90,7 +90,7 @@
     </p>
     <div class="d-flex flex-wrap gap-2 align-items-center">
       <a class="btn btn-outline-secondary btn-sm" href="/stall/menu/export.csv">Download menu (CSV)</a>
-      <form method="POST" action="/stall/menu/import" enctype="multipart/form-data" class="d-flex gap-2 align-items-center m-0">
+      <form method="POST" action="/stall/menu/import?_csrf=<%= csrfToken %>" enctype="multipart/form-data" class="d-flex gap-2 align-items-center m-0">
         <input type="file" name="file" accept=".csv,text/csv" class="form-control form-control-sm" required>
         <button type="submit" class="btn btn-sm btn-primary text-nowrap">Import menu</button>
       </form>

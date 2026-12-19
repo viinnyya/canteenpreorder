@@ -34,7 +34,7 @@
         <% } else if (order.status === 'cancelled') { %>
           <div class="alert alert-secondary mb-0">You cancelled this order.</div>
         <% } else if (order.status === 'pending_payment') { %>
-          <form method="POST" action="/orders/<%= order.id %>/cancel" onsubmit="return confirm('Cancel this order?');">
+          <form method="POST" action="/orders/<%= order.id %>/cancel" onsubmit="return confirm('Cancel this order?');"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button class="btn btn-outline-danger btn-sm">Cancel order</button>
           </form>
         <% } %>
