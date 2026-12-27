@@ -532,3 +532,21 @@ details > summary { cursor: pointer; }
   .topbar, .site-footer, .theme-toggle, .filter-bar, .btn { display: none !important; }
   body { background: #fff; }
 }
+
+
+/* ---------- Public home page ---------- */
+.home-hero { padding: 3.5rem 0 2.5rem; max-width: 46rem; }
+.home-eyebrow { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: var(--ube); margin-bottom: .75rem; }
+.home-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 6vw, 3.8rem); line-height: 1.05; margin-bottom: 1rem; }
+.home-lead { font-size: 1.2rem; color: var(--muted); margin-bottom: 1.75rem; }
+.home-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+.home-note { color: var(--muted); font-size: .95rem; margin: 0; }
+.home-section { padding: 1.5rem 0; }
+.home-h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; margin-bottom: 1rem; }
+.home-card { height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem 1.25rem 1rem; }
+.home-card p { color: var(--muted); margin-bottom: .25rem; }
+.home-step { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--ube); color: #fff; font-weight: 700; margin-bottom: .6rem; }
+.home-list { padding-left: 1.2rem; color: var(--muted); }
+.home-list li { margin-bottom: .35rem; }
+[data-bs-theme="dark"] .home-card { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.12); }
+[data-bs-theme="dark"] .home-eyebrow { color: #b9a8ff; }
