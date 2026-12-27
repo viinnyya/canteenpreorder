@@ -27,7 +27,6 @@ function showRegister(req, res) {
 
 function validateRegistration({ name, email, password, confirmPassword }) {
   const errors = [];
-  const domain = (process.env.ALLOWED_STUDENT_DOMAIN || 'my.cspc.edu.ph').toLowerCase();
 
   if (name.length < 2 || name.length > 60) {
     errors.push('Name must be between 2 and 60 characters.');
@@ -35,9 +34,9 @@ function validateRegistration({ name, email, password, confirmPassword }) {
 
   if (!EMAIL_RE.test(email)) {
     errors.push('Enter a valid email address.');
-  } else if (!email.endsWith('@' + domain)) {
-    errors.push('Students must register with a @' + domain + ' email address.');
   }
+  // Anyone with a valid email may apply (students, visitors, guests). Every new account stays
+  // pending until an admin approves it, and the admin sees the email address when deciding.
 
   if (password.length < 8) {
     errors.push('Password must be at least 8 characters.');
