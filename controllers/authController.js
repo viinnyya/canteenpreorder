@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const User = require('../models/user');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -75,7 +75,7 @@ async function register(req, res, next) {
 
     const errors = validateRegistration({ name, email, password, confirmPassword });
 
-    if (errors.length === 0 && User.findByEmail(email)) {
+    if (errors.length === 0 && (await User.findByEmail(email))) {
       errors.push('An account with that email already exists.');
     }
 
@@ -86,7 +86,7 @@ async function register(req, res, next) {
     const passwordHash = await bcrypt.hash(password, 10);
     // Self-registration always creates a student. Stall and admin roles can never be chosen here.
     // New students wait for an admin to approve them, so they are not logged in yet.
-    User.create({ name, email, passwordHash, role: 'student', status: 'pending' });
+    await User.create({ name, email, passwordHash, role: 'student', status: 'pending' });
 
     res.redirect('/login?notice=registered');
   } catch (err) {
@@ -106,7 +106,7 @@ async function login(req, res, next) {
       return res.status(400).render('login', { errors, values: { email } });
     }
 
-    const user = User.findByEmail(email);
+    const user = await User.findByEmail(email);
     const valid = user ? await bcrypt.compare(password, user.password_hash) : false;
 
     if (!valid) {

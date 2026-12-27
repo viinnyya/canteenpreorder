@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const User = require('../models/user');
 
 const str = (v) => (typeof v === 'string' ? v : '');
@@ -14,7 +14,7 @@ async function changePassword(req, res, next) {
     const confirm = str(req.body.confirmPassword);
     const errors = [];
 
-    const row = User.findAuthById(req.session.user.id);
+    const row = await User.findAuthById(req.session.user.id);
     const currentOk = row ? await bcrypt.compare(current, row.password_hash) : false;
 
     if (!currentOk) errors.push('Your current password is not correct.');
@@ -25,7 +25,7 @@ async function changePassword(req, res, next) {
 
     if (errors.length > 0) return res.status(400).render('account', { errors });
 
-    User.setPasswordHash(row.id, await bcrypt.hash(next1, 10));
+    await User.setPasswordHash(row.id, await bcrypt.hash(next1, 10));
     // Sign out everywhere on this browser so the new password is used from now on.
     req.session.destroy((err) => {
       if (err) return next(err);

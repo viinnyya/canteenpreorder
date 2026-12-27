@@ -4,24 +4,24 @@ const Report = require('../models/report');
 const Order = require('../models/order');
 const { todayManila } = require('../lib/dates');
 
-function student(req, res) {
-  res.render('dashboards/student', { stalls: Stall.all() });
+async function student(req, res) {
+  res.render('dashboards/student', { stalls: await Stall.all() });
 }
 
-function stall(req, res) {
-  const myStall = Stall.findByUserId(req.session.user.id);
-  const summary = myStall ? Order.stallSummary(myStall.id, todayManila()) : null;
+async function stall(req, res) {
+  const myStall = await Stall.findByUserId(req.session.user.id);
+  const summary = myStall ? await Order.stallSummary(myStall.id, todayManila()) : null;
   res.render('dashboards/stall', { stall: myStall, summary });
 }
 
-function admin(req, res) {
+async function admin(req, res) {
   const today = todayManila();
   res.render('dashboards/admin', {
-    stallCount: Stall.all().length,
-    counts: User.studentCounts(),
-    today: Report.summary({ from: today, to: today }),
-    allTime: Report.summary({}),
-    best: Report.bestSellers({}, 3)
+    stallCount: (await Stall.all()).length,
+    counts: await User.studentCounts(),
+    today: await Report.summary({ from: today, to: today }),
+    allTime: await Report.summary({}),
+    best: await Report.bestSellers({}, 3)
   });
 }
 

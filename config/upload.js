@@ -1,8 +1,6 @@
+// Receipt screenshots are kept in memory while the request runs, then saved by lib/storage.js
+// (Supabase Storage on the live site). Nothing is written to the server's disk by multer.
 const multer = require('multer');
-const path = require('path');
-const crypto = require('crypto');
-
-const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 
 const EXTENSIONS = {
   'image/jpeg': '.jpg',
@@ -10,16 +8,8 @@ const EXTENSIONS = {
   'image/webp': '.webp'
 };
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-  // Random names: nothing from the user's file name ever touches the disk path.
-  filename: (req, file, cb) => {
-    cb(null, crypto.randomBytes(16).toString('hex') + EXTENSIONS[file.mimetype]);
-  }
-});
-
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 3 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => {
     if (!EXTENSIONS[file.mimetype]) {
@@ -31,4 +21,4 @@ const upload = multer({
   }
 });
 
-module.exports = { upload, UPLOAD_DIR };
+module.exports = { upload, EXTENSIONS };

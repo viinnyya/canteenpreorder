@@ -4,20 +4,20 @@ const csv = require('../lib/csv');
 const charts = require('../lib/charts');
 const { todayManila, seriesWindow, readRange } = require('../lib/dates');
 
-function show(req, res) {
+async function show(req, res) {
   const { errors, from, to } = readRange(req.query);
   const filter = { from, to };
   const win = seriesWindow(filter, todayManila());
-  const best = Report.bestSellers(filter);
-  const stalls = Report.byStall(filter);
+  const best = await Report.bestSellers(filter);
+  const stalls = await Report.byStall(filter);
   res.status(errors.length ? 400 : 200).render('admin/reports', {
     errors,
     filter,
-    summary: Report.summary(filter),
+    summary: await Report.summary(filter),
     win,
     winLabel: charts.niceDate(win.start) + ' to ' + charts.niceDate(win.end),
-    dailyChart: charts.dailyRevenue(Report.dailySeries(filter, win)),
-    hourChart: charts.hourlyOrders(Report.hourlySeries(filter)),
+    dailyChart: charts.dailyRevenue(await Report.dailySeries(filter, win)),
+    hourChart: charts.hourlyOrders(await Report.hourlySeries(filter)),
     bestRows: charts.bars(best, {
       value: (b) => b.sold,
       name: (b) => b.item,
@@ -31,16 +31,16 @@ function show(req, res) {
       sub: (s) => s.orders + (s.orders === 1 ? ' order' : ' orders'),
       display: (s) => charts.peso(s.revenue)
     }),
-    statuses: Report.statusCounts(filter)
+    statuses: await Report.statusCounts(filter)
   });
 }
 
-function exportCsv(req, res) {
+async function exportCsv(req, res) {
   const { errors, from, to } = readRange(req.query);
   if (errors.length > 0) return res.status(400).type('text/plain').send(errors.join('\n'));
 
   const rows = [['order_id', 'date', 'time', 'stall', 'category', 'item', 'quantity', 'unit_price', 'line_total', 'order_status']];
-  Report.salesRows({ from, to }).forEach((r) =>
+  (await Report.salesRows({ from, to })).forEach((r) =>
     rows.push([r.order_id, r.date, r.time, r.stall, r.category, r.item, r.quantity, r.unit_price.toFixed(2), r.line_total.toFixed(2), r.status])
   );
 

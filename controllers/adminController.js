@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const Stall = require('../models/stall');
 const User = require('../models/user');
 const MenuItem = require('../models/menuItem');
@@ -26,9 +26,10 @@ function validate({ name, description, gcashNumber, email, password }) {
   return errors;
 }
 
-function renderPage(res, { status = 200, errors = [], values = {}, notice = null } = {}) {
+async function renderPage(res, { status = 200, errors = [], values = {}, notice = null } = {}) {
+  const stalls = await Stall.allWithAccounts();
   res.status(status).render('admin/stalls', {
-    stalls: Stall.allWithAccounts(),
+    stalls,
     errors,
     values,
     notice
@@ -41,53 +42,53 @@ const STALL_NOTICES = {
   restored: 'Stall restored. Its login works again.'
 };
 
-function showStalls(req, res) {
+async function showStalls(req, res) {
   let notice = STALL_NOTICES[req.query.notice] || null;
   if (req.query.notice === 'imported') {
     notice = 'Import finished: ' + (parseInt(req.query.added, 10) || 0) + ' added, ' + (parseInt(req.query.updated, 10) || 0) + ' updated.';
   }
-  renderPage(res, { notice });
+  await renderPage(res, { notice });
 }
 
-function loadStall(req, res) {
+async function loadStall(req, res) {
   const id = Number(req.params.id);
-  const stall = Number.isInteger(id) && id > 0 ? Stall.findById(id) : null;
+  const stall = Number.isInteger(id) && id > 0 ? await Stall.findById(id) : null;
   if (!stall) res.status(404).render('errors/404');
   return stall;
 }
 
-function removeStall(req, res) {
-  const stall = loadStall(req, res);
+async function removeStall(req, res) {
+  const stall = await loadStall(req, res);
   if (!stall) return;
   if (!stall.active) return res.redirect('/admin/stalls');
-  const open = Stall.countActiveOrders(stall.id);
+  const open = await Stall.countActiveOrders(stall.id);
   if (open > 0) {
     return renderPage(res, {
       status: 400,
       errors: [stall.name + ' still has ' + open + ' unfinished order' + (open === 1 ? '' : 's') + '. Let the stall finish or reject them first.']
     });
   }
-  Stall.remove(stall.id);
+  await Stall.remove(stall.id);
   res.redirect('/admin/stalls?notice=removed');
 }
 
-function restoreStall(req, res) {
-  const stall = loadStall(req, res);
+async function restoreStall(req, res) {
+  const stall = await loadStall(req, res);
   if (!stall) return;
-  Stall.restore(stall.id);
+  await Stall.restore(stall.id);
   res.redirect('/admin/stalls?notice=restored');
 }
 
-function exportStallMenu(req, res) {
-  const stall = loadStall(req, res);
+async function exportStallMenu(req, res) {
+  const stall = await loadStall(req, res);
   if (!stall) return;
-  menuController.sendMenuCsv(res, stall);
+  await menuController.sendMenuCsv(res, stall);
 }
 
-function importStallMenu(req, res) {
-  const stall = loadStall(req, res);
+async function importStallMenu(req, res) {
+  const stall = await loadStall(req, res);
   if (!stall) return;
-  const { errors, result } = menuController.runImport(req, stall);
+  const { errors, result } = await menuController.runImport(req, stall);
   if (errors.length > 0) {
     return renderPage(res, { status: 400, errors: ['Import for ' + stall.name + ' failed, nothing was changed.'].concat(errors) });
   }
@@ -103,9 +104,9 @@ async function createStall(req, res, next) {
     const password = str(req.body.password);
 
     const errors = validate({ name, description, gcashNumber, email, password });
-    if (errors.length === 0 && User.findByEmail(email)) errors.push('That email is already used by another account.');
+    if (errors.length === 0 && (await User.findByEmail(email))) errors.push('That email is already used by another account.');
     if (errors.length === 0) {
-      const sameName = Stall.findByName(name);
+      const sameName = await Stall.findByName(name);
       if (sameName && !sameName.active) errors.push('A removed stall already uses that name. Restore it from the list instead.');
       else if (sameName) errors.push('A stall with that name already exists.');
     }
@@ -115,7 +116,7 @@ async function createStall(req, res, next) {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    Stall.createWithAccount({ name, description, gcashNumber, email, passwordHash });
+    await Stall.createWithAccount({ name, description, gcashNumber, email, passwordHash });
     res.redirect('/admin/stalls?notice=created');
   } catch (err) {
     next(err);
@@ -127,20 +128,20 @@ const STUDENT_NOTICES = {
   rejected: 'Student rejected. They can no longer log in.'
 };
 
-function showStudents(req, res) {
+async function showStudents(req, res) {
   const status = ['pending', 'approved', 'rejected'].includes(req.query.status) ? req.query.status : 'pending';
   res.render('admin/students', {
     status,
-    students: User.listStudentsByStatus(status),
-    counts: User.studentCounts(),
+    students: await User.listStudentsByStatus(status),
+    counts: await User.studentCounts(),
     notice: STUDENT_NOTICES[req.query.notice] || null
   });
 }
 
 function setStudentStatus(status) {
-  return (req, res) => {
+  return async (req, res) => {
     const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id < 1 || User.setStudentStatus(id, status) === 0) {
+    if (!Number.isInteger(id) || id < 1 || (await User.setStudentStatus(id, status)) === 0) {
       return res.status(404).render('errors/404');
     }
     res.redirect('/admin/students?status=' + (status === 'approved' ? 'approved' : 'rejected') + '&notice=' + status);
