@@ -4,7 +4,7 @@ A web app where CSPC students pre-order food from campus canteen stalls, pay wit
 
 Midterm project, 3rd-year BSIT, Camarines Sur Polytechnic Colleges (Naga).
 
-**Stack:** Node.js, Express, EJS, SQLite (better-sqlite3), Bootstrap 5, plain JavaScript. Everything runs locally. No cloud services are needed.
+**Stack:** Node.js, Express, EJS, PostgreSQL on Supabase (database and receipt storage), Bootstrap 5, plain JavaScript. Hosted on Netlify (Express runs as a Netlify Function). See `docs/DEPLOY-NETLIFY-SUPABASE.md`.
 
 ## What each role can do
 
@@ -48,7 +48,7 @@ copy .env.example .env
 Open `.env` and change `SESSION_SECRET` to any long random text. You can also set `SEED_ADMIN_PASSWORD` here before the next step.
 
 ```powershell
-npm run db:setup     # creates the database and the demo accounts
+npm run db:setup     # creates the tables and the demo accounts in the database named by DATABASE_URL
 npm start            # http://localhost:3000
 ```
 

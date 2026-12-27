@@ -1,7 +1,7 @@
 {
   "name": "canteen-preorder",
   "version": "1.0.0",
-  "description": "Campus canteen pre-order system (Node.js + Express + SQLite)",
+  "description": "Campus canteen pre-order system (Node.js + Express + PostgreSQL/Supabase, deployed on Netlify)",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
@@ -11,14 +11,17 @@
   },
   "license": "MIT",
   "dependencies": {
-    "bcrypt": "^6.0.0",
-    "better-sqlite3": "^13.0.3",
-    "better-sqlite3-session-store": "^0.1.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
     "express": "^4.21.0",
+    "express-async-errors": "^3.1.1",
     "express-session": "^1.18.0",
-    "multer": "^2.0.0"
+    "multer": "^2.0.0",
+    "pg": "^8.13.0",
+    "serverless-http": "^3.2.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.4"

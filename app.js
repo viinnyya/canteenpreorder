@@ -1,4 +1,5 @@
 require('dotenv').config();
+require('express-async-errors'); // lets async route handlers pass errors to the error page
 const express = require('express');
 const path = require('path');
 const sessionMiddleware = require('./config/session');
@@ -8,6 +9,10 @@ const app = express();
 app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
 
+// Behind Netlify's proxy: needed so secure cookies and the real protocol work.
+app.set('trust proxy', 1);
+
+app.engine('ejs', require('ejs').__express); // named explicitly so the Netlify bundler includes ejs
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -46,9 +51,14 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).render('errors/500');
+  res.status(500).render('errors/500', { user: res.locals.user || null });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+// Run directly (npm start) -> listen. Imported by the Netlify function -> just export the app.
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

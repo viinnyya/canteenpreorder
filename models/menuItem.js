@@ -6,64 +6,69 @@ const MenuItem = {
       'SELECT * FROM menu_items WHERE stall_id = ?' +
       (onlyAvailable ? ' AND available = 1' : '') +
       ' ORDER BY name';
-    return db.prepare(sql).all(stallId);
+    return db.all(sql, [stallId]);
   },
 
   findById(id) {
-    return db.prepare('SELECT * FROM menu_items WHERE id = ?').get(id);
+    return db.get('SELECT * FROM menu_items WHERE id = ?', [id]);
   },
 
   create({ stallId, name, price, category = 'Meals' }) {
-    return db
-      .prepare('INSERT INTO menu_items (stall_id, name, price, category) VALUES (?, ?, ?, ?)')
-      .run(stallId, name, price, category).lastInsertRowid;
+    return db.insert('INSERT INTO menu_items (stall_id, name, price, category) VALUES (?, ?, ?, ?)', [
+      stallId,
+      name,
+      price,
+      category
+    ]);
   },
 
   update(id, { name, price, category }) {
-    db.prepare('UPDATE menu_items SET name = ?, price = ?, category = ? WHERE id = ?').run(
+    return db.run('UPDATE menu_items SET name = ?, price = ?, category = ? WHERE id = ?', [
       name,
       price,
       category,
       id
-    );
+    ]);
   },
 
   // Adds new items and updates existing ones (matched by name, ignoring case). All or nothing.
   importRows(stallId, rows) {
-    const find = db.prepare('SELECT id FROM menu_items WHERE stall_id = ? AND name = ? COLLATE NOCASE');
-    const insert = db.prepare(
-      'INSERT INTO menu_items (stall_id, name, price, category, available) VALUES (?, ?, ?, ?, ?)'
-    );
-    const update = db.prepare(
-      'UPDATE menu_items SET name = ?, price = ?, category = ?, available = ? WHERE id = ?'
-    );
-    let added = 0;
-    let updated = 0;
-    db.transaction(() => {
+    return db.tx(async (t) => {
+      let added = 0;
+      let updated = 0;
       for (const r of rows) {
-        const existing = find.get(stallId, r.name);
+        const existing = await t.get(
+          'SELECT id FROM menu_items WHERE stall_id = ? AND lower(name) = lower(?)',
+          [stallId, r.name]
+        );
         if (existing) {
-          update.run(r.name, r.price, r.category, r.available, existing.id);
+          await t.run(
+            'UPDATE menu_items SET name = ?, price = ?, category = ?, available = ? WHERE id = ?',
+            [r.name, r.price, r.category, r.available, existing.id]
+          );
           updated++;
         } else {
-          insert.run(stallId, r.name, r.price, r.category, r.available);
+          await t.run(
+            'INSERT INTO menu_items (stall_id, name, price, category, available) VALUES (?, ?, ?, ?, ?)',
+            [stallId, r.name, r.price, r.category, r.available]
+          );
           added++;
         }
       }
-    })();
-    return { added, updated };
+      return { added, updated };
+    });
   },
 
   setAvailable(id, available) {
-    db.prepare('UPDATE menu_items SET available = ? WHERE id = ?').run(available ? 1 : 0, id);
+    return db.run('UPDATE menu_items SET available = ? WHERE id = ?', [available ? 1 : 0, id]);
   },
 
-  hasOrders(id) {
-    return !!db.prepare('SELECT 1 FROM order_items WHERE menu_item_id = ? LIMIT 1').get(id);
+  async hasOrders(id) {
+    return !!(await db.get('SELECT 1 AS x FROM order_items WHERE menu_item_id = ? LIMIT 1', [id]));
   },
 
   remove(id) {
-    db.prepare('DELETE FROM menu_items WHERE id = ?').run(id);
+    return db.run('DELETE FROM menu_items WHERE id = ?', [id]);
   }
 };
 

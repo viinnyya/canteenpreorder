@@ -45,11 +45,12 @@ function validateItem(body) {
   return { errors, name, price: Math.round(price * 100) / 100, category };
 }
 
-function render(req, res, stall, extra = {}) {
+async function render(req, res, stall, extra = {}) {
+  const items = await MenuItem.listByStall(stall.id);
   res.status(extra.status || 200).render('stall/menu', {
     stall,
     categories: CATEGORIES,
-    items: MenuItem.listByStall(stall.id),
+    items,
     errors: extra.errors || [],
     values: extra.values || {},
     notice: extra.notice || null
@@ -57,14 +58,14 @@ function render(req, res, stall, extra = {}) {
 }
 
 // Loads the item only if it belongs to the logged-in stall.
-function ownedItem(req, stall) {
+async function ownedItem(req, stall) {
   const id = parseId(req.params.id);
-  const item = id ? MenuItem.findById(id) : null;
+  const item = id ? await MenuItem.findById(id) : null;
   return item && item.stall_id === stall.id ? item : null;
 }
 
-function show(req, res) {
-  const stall = currentStall(req);
+async function show(req, res) {
+  const stall = await currentStall(req);
   if (!stall) return res.redirect('/stall');
   let notice = NOTICES[req.query.notice];
   if (req.query.notice === 'imported') {
@@ -72,47 +73,47 @@ function show(req, res) {
     const updated = parseInt(req.query.updated, 10) || 0;
     notice = 'Import finished: ' + added + ' added, ' + updated + ' updated.';
   }
-  render(req, res, stall, { notice });
+  await render(req, res, stall, { notice });
 }
 
-function exportCsv(req, res) {
-  const stall = currentStall(req);
+async function exportCsv(req, res) {
+  const stall = await currentStall(req);
   if (!stall) return res.redirect('/stall');
-  sendMenuCsv(res, stall);
+  await sendMenuCsv(res, stall);
 }
 
 // Shared with the admin pages.
-function sendMenuCsv(res, stall) {
+async function sendMenuCsv(res, stall) {
   const slug = stall.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'stall';
   res.set({
     'Content-Type': 'text/csv; charset=utf-8',
     'Content-Disposition': 'attachment; filename="menu-' + slug + '.csv"',
     'Cache-Control': 'no-store'
   });
-  res.send(menuCsv.toCsv(MenuItem.listByStall(stall.id)));
+  res.send(menuCsv.toCsv(await MenuItem.listByStall(stall.id)));
 }
 
 // Returns { errors, result } - result is set only when the whole file was valid and imported.
-function runImport(req, stall) {
+async function runImport(req, stall) {
   if (req.uploadError) return { errors: [req.uploadError] };
   if (!req.file) return { errors: ['Choose a .csv file to import.'] };
   const parsed = menuCsv.parseImport(req.file.buffer.toString('utf8'));
   if (parsed.errors.length > 0) return { errors: parsed.errors };
-  return { errors: [], result: MenuItem.importRows(stall.id, parsed.rows) };
+  return { errors: [], result: await MenuItem.importRows(stall.id, parsed.rows) };
 }
 
-function importCsv(req, res) {
-  const stall = currentStall(req);
+async function importCsv(req, res) {
+  const stall = await currentStall(req);
   if (!stall) return res.redirect('/stall');
-  const { errors, result } = runImport(req, stall);
+  const { errors, result } = await runImport(req, stall);
   if (errors.length > 0) {
     return render(req, res, stall, { status: 400, errors: ['Import failed, nothing was changed.'].concat(errors) });
   }
   res.redirect('/stall/menu?notice=imported&added=' + result.added + '&updated=' + result.updated);
 }
 
-function create(req, res) {
-  const stall = currentStall(req);
+async function create(req, res) {
+  const stall = await currentStall(req);
   if (!stall) return res.redirect('/stall');
 
   const { errors, name, price, category } = validateItem(req.body);
@@ -124,14 +125,14 @@ function create(req, res) {
     });
   }
 
-  MenuItem.create({ stallId: stall.id, name, price, category });
+  await MenuItem.create({ stallId: stall.id, name, price, category });
   res.redirect('/stall/menu?notice=added');
 }
 
-function update(req, res) {
-  const stall = currentStall(req);
+async function update(req, res) {
+  const stall = await currentStall(req);
   if (!stall) return res.redirect('/stall');
-  const item = ownedItem(req, stall);
+  const item = await ownedItem(req, stall);
   if (!item) return res.status(404).render('errors/404');
 
   const { errors, name, price, category } = validateItem(req.body);
@@ -139,35 +140,35 @@ function update(req, res) {
     return render(req, res, stall, { status: 400, errors: [item.name + ': ' + errors[0]] });
   }
 
-  MenuItem.update(item.id, { name, price, category });
+  await MenuItem.update(item.id, { name, price, category });
   res.redirect('/stall/menu?notice=updated');
 }
 
-function toggle(req, res) {
-  const stall = currentStall(req);
+async function toggle(req, res) {
+  const stall = await currentStall(req);
   if (!stall) return res.redirect('/stall');
-  const item = ownedItem(req, stall);
+  const item = await ownedItem(req, stall);
   if (!item) return res.status(404).render('errors/404');
 
-  MenuItem.setAvailable(item.id, !item.available);
+  await MenuItem.setAvailable(item.id, !item.available);
   res.redirect('/stall/menu?notice=toggled');
 }
 
-function remove(req, res) {
-  const stall = currentStall(req);
+async function remove(req, res) {
+  const stall = await currentStall(req);
   if (!stall) return res.redirect('/stall');
-  const item = ownedItem(req, stall);
+  const item = await ownedItem(req, stall);
   if (!item) return res.status(404).render('errors/404');
 
   // Items that already appear in orders must stay, or old order records would break.
-  if (MenuItem.hasOrders(item.id)) {
+  if (await MenuItem.hasOrders(item.id)) {
     return render(req, res, stall, {
       status: 400,
       errors: [item.name + ' is part of past orders, so it cannot be deleted. Mark it unavailable instead.']
     });
   }
 
-  MenuItem.remove(item.id);
+  await MenuItem.remove(item.id);
   res.redirect('/stall/menu?notice=removed');
 }
 
