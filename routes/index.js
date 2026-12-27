@@ -13,10 +13,10 @@ router.use('/', require('./admin'));
 router.use('/', require('./reports'));
 router.use('/', require('./account'));
 
-// Home: send logged-in users to their own page, everyone else to login.
+// Home: logged-in users go to their own page; everyone else sees the public home page.
 router.get('/', (req, res) => {
   if (req.session.user) return res.redirect(homeFor(req.session.user.role));
-  res.redirect('/login');
+  res.render('home');
 });
 
 module.exports = router;

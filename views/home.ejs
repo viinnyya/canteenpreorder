@@ -1,0 +1,74 @@
+<%- include('partials/header', { title: 'Home' }) %>
+
+<section class="home-hero">
+  <p class="home-eyebrow">CSPC Canteen Pre-Order</p>
+  <h1 class="home-title">Skip the canteen line.</h1>
+  <p class="home-lead">Order ahead from the stalls on campus, pay with GCash, and pick up at the time you choose. Stalls know what is coming, and nobody waits in line.</p>
+  <div class="home-actions">
+    <a href="/register" class="btn btn-primary btn-lg">Create an account</a>
+    <a href="/login" class="btn btn-outline-secondary btn-lg">Log in</a>
+  </div>
+  <p class="home-note">Open to students, visitors and guests. An administrator approves each new account before it can order.</p>
+</section>
+
+<section class="home-section" aria-labelledby="how-title">
+  <h2 id="how-title" class="home-h2">How it works</h2>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="home-card">
+        <span class="home-step">1</span>
+        <h3 class="h5">Choose</h3>
+        <p>Pick a stall, browse its menu by category, and choose your items and a pickup time.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="home-card">
+        <span class="home-step">2</span>
+        <h3 class="h5">Pay with GCash</h3>
+        <p>Send the total to the stall's GCash number, then enter the reference number and upload your receipt.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="home-card">
+        <span class="home-step">3</span>
+        <h3 class="h5">Pick up</h3>
+        <p>The stall checks your payment and prepares your order. Follow its status until it is ready.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="home-section" aria-labelledby="who-title">
+  <h2 id="who-title" class="home-h2">Made for everyone on campus</h2>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="home-card">
+        <h3 class="h5">Students and visitors</h3>
+        <p>Order ahead, choose when to pick up, and cancel while the stall has not yet checked your payment.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="home-card">
+        <h3 class="h5">Canteen stalls</h3>
+        <p>Manage your menu, check each payment, move orders from preparing to picked up, and see your own sales.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="home-card">
+        <h3 class="h5">Administrators</h3>
+        <p>Approve accounts, add or remove stalls, and read sales reports across the whole canteen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="home-section home-trust" aria-labelledby="safe-title">
+  <h2 id="safe-title" class="home-h2">Built with care</h2>
+  <ul class="home-list">
+    <li>Every account is approved by an administrator.</li>
+    <li>Payment receipts are private. Only you, the stall and administrators can see them.</li>
+    <li>Passwords are stored hashed, and every form is protected against forged requests.</li>
+  </ul>
+</section>
+
+<%- include('partials/footer') %>
