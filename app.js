@@ -2,6 +2,7 @@ require('dotenv').config();
 require('express-async-errors'); // lets async route handlers pass errors to the error page
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const sessionMiddleware = require('./config/session');
 const csrfProtection = require('./middleware/csrf');
 
@@ -14,7 +15,13 @@ app.set('trust proxy', 1);
 
 app.engine('ejs', require('ejs').__express); // named explicitly so the Netlify bundler includes ejs
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+// On Netlify the code is bundled into one file, so "views" is not next to it. It sits in the function's root folder.
+const viewsDir = [
+  path.join(__dirname, 'views'),
+  path.join(process.env.LAMBDA_TASK_ROOT || process.cwd(), 'views'),
+  path.join(process.cwd(), 'views')
+].find((dir) => fs.existsSync(dir)) || path.join(__dirname, 'views');
+app.set('views', viewsDir);
 
 // Helpers every EJS view can use.
 app.locals.orderStatus = require('./config/orderStatus');
