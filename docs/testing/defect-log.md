@@ -6,7 +6,7 @@ Build: `main` at commit `57054a7`. Environment: Windows/Linux, Node 24, Chrome, 
 
 | ID | Title | Severity | Priority | Test case | Status |
 |---|---|---|---|---|---|
-| DEF-001 | No CSRF protection: state-changing requests are accepted without a token | Critical | P1 | TC-30 | Fixed (commit ____), retested |
+| DEF-001 | No CSRF protection: state-changing requests are accepted without a token | Critical | P1 | TC-30 | Fixed (commit d624af5), retested |
 | DEF-002 | Server announces its software in the `X-Powered-By: Express` header | Trivial | P4 | TC-31 | Fixed (commit d624af5), retested |
 
 Result of run 1: 33 of 35 cases passed, 2 failed, 1 not yet run (TC-35, needs a real classmate).
