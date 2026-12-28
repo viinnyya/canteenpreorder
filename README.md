@@ -158,3 +158,13 @@ Please review the code as you would any teammate's: it works, but you should be 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Automated tests
+
+The tests run against a separate test database, never the live one. They wipe it on every run, so its name must contain "test" or the tests refuse to start.
+
+1. Create an empty PostgreSQL database named `canteen_test` (local Postgres, or a second Supabase project used only for tests).
+2. Set `TEST_DATABASE_URL` to it (see `.env.example`).
+3. Run `npm test` (13 unit tests, 13 route tests). `npm run test:unit` and `npm run test:routes` run one group.
+
+Evidence: `docs/testing/test-run.txt` (two clean runs) and `docs/testing/mutation-check.md` (three deliberate breaks, each caught by a named test). The app is started with `npm start` (`server.js`); `app.js` only builds and exports it.
