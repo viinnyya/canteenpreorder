@@ -139,4 +139,4 @@ function logout(req, res, next) {
   });
 }
 
-module.exports = { homeFor, showLogin, showRegister, register, login, logout };
+module.exports = { validateRegistration, homeFor, showLogin, showRegister, register, login, logout };

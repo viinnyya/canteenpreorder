@@ -181,4 +181,4 @@ async function screenshot(req, res) {
   res.type(file.contentType).send(file.buffer);
 }
 
-module.exports = { handleUpload, showStallMenu, placeOrder, listMine, showMine, cancel, screenshot };
+module.exports = { REF_PATTERN, MAX_QUANTITY, MAX_ACTIVE_ORDERS, handleUpload, showStallMenu, placeOrder, listMine, showMine, cancel, screenshot };
