@@ -1,0 +1,80 @@
+Test run output, two clean runs
+Command: npm test
+Database: canteen_test (separate local PostgreSQL database; the live database is never used)
+Node: v22.23.5    Date: 2026-12-28 (UTC)
+
+===== Run 1 =====
+> canteen-preorder@1.0.0 test
+> node --test --test-reporter=spec --test-concurrency=1 tests/*.test.js
+✔ R-01 a login without the CSRF token is refused with 403 (52.970848ms)
+✔ R-02 a login with the real token works and goes to the student home (21.011743ms)
+✔ R-03 a wrong password is refused with 401 and no session is created (11.801477ms)
+✔ R-04 an account waiting for approval cannot log in (7.086315ms)
+✔ R-05 a visitor with a non-school email can register, but the account is pending (72.365996ms)
+✔ R-06 student A cannot read student B's order: 404, same as a missing order (13.34224ms)
+✔ R-07 student A cannot open B's payment screenshot: 403 (11.057181ms)
+✔ R-08 a student cannot open an admin page: 403 (8.681792ms)
+✔ R-09 a logged-out visitor is sent to the login page (4.426324ms)
+✔ R-10 an order with quantity 21 is refused with 400 and nothing is saved (27.711192ms)
+✔ R-11 stall two cannot see or change stall one's order (17.682105ms)
+✔ R-12 the owning stall can accept the order, but cannot skip a step (22.628642ms)
+✔ R-13 responses do not reveal the server software (4.718313ms)
+✔ U-01 name: 2 and 60 characters are accepted, 1 and 61 are refused (0.668104ms)
+✔ U-02 password: 8 and 72 characters are accepted, 7 and 73 are refused (0.134942ms)
+✔ U-03 registration: a mismatched confirmation and a bad email are refused (0.142273ms)
+✔ U-04 registration: a non-school email is accepted (visitors may register) (0.108294ms)
+✔ U-05 GCash reference: 6 and 30 characters match, 5 and 31 do not (0.102453ms)
+✔ U-06 GCash reference: a lower-case or symbol-filled value does not match (0.055447ms)
+✔ U-07 pickup: empty means "as soon as ready"; a made-up time is refused (0.602049ms)
+✔ U-08 pickup: the first slot is accepted, and slots are 15 minutes apart (0.163747ms)
+✔ U-09 dates: a real date is kept, an impossible one is refused (0.444015ms)
+✔ U-10 dates: "from" after "to" is an error (0.24159ms)
+✔ U-11 order status: only the allowed next steps exist (0.092672ms)
+✔ U-12 menu CSV: a file with no price column is refused; a good file is accepted (0.379308ms)
+✔ U-13 CSV: a cell starting with = is made safe against spreadsheet formulas (0.128463ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 444.09227
+
+===== Run 2 =====
+> canteen-preorder@1.0.0 test
+> node --test --test-reporter=spec --test-concurrency=1 tests/*.test.js
+✔ R-01 a login without the CSRF token is refused with 403 (51.87801ms)
+✔ R-02 a login with the real token works and goes to the student home (21.653476ms)
+✔ R-03 a wrong password is refused with 401 and no session is created (10.296902ms)
+✔ R-04 an account waiting for approval cannot log in (6.886661ms)
+✔ R-05 a visitor with a non-school email can register, but the account is pending (71.374059ms)
+✔ R-06 student A cannot read student B's order: 404, same as a missing order (12.505051ms)
+✔ R-07 student A cannot open B's payment screenshot: 403 (10.446917ms)
+✔ R-08 a student cannot open an admin page: 403 (8.214749ms)
+✔ R-09 a logged-out visitor is sent to the login page (3.093534ms)
+✔ R-10 an order with quantity 21 is refused with 400 and nothing is saved (26.256988ms)
+✔ R-11 stall two cannot see or change stall one's order (17.019855ms)
+✔ R-12 the owning stall can accept the order, but cannot skip a step (21.225376ms)
+✔ R-13 responses do not reveal the server software (4.638484ms)
+✔ U-01 name: 2 and 60 characters are accepted, 1 and 61 are refused (0.682002ms)
+✔ U-02 password: 8 and 72 characters are accepted, 7 and 73 are refused (0.124439ms)
+✔ U-03 registration: a mismatched confirmation and a bad email are refused (0.136131ms)
+✔ U-04 registration: a non-school email is accepted (visitors may register) (0.05967ms)
+✔ U-05 GCash reference: 6 and 30 characters match, 5 and 31 do not (0.143076ms)
+✔ U-06 GCash reference: a lower-case or symbol-filled value does not match (0.064751ms)
+✔ U-07 pickup: empty means "as soon as ready"; a made-up time is refused (0.629149ms)
+✔ U-08 pickup: the first slot is accepted, and slots are 15 minutes apart (0.198587ms)
+✔ U-09 dates: a real date is kept, an impossible one is refused (0.407502ms)
+✔ U-10 dates: "from" after "to" is an error (0.228314ms)
+✔ U-11 order status: only the allowed next steps exist (0.08721ms)
+✔ U-12 menu CSV: a file with no price column is refused; a good file is accepted (0.384319ms)
+✔ U-13 CSV: a cell starting with = is made safe against spreadsheet formulas (0.12366ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 432.656857
